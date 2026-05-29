@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  admin
+  teacher
+}
+
+enum StudentStatus {
+  active
+  inactive
+  graduated
+}
+
+enum Gender {
+  male
+  female
+  other
+}
+
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  email     String    @unique
+  password  String
+  role      UserRole  @default(teacher)
+  students  Student[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("users")
+}
+
+model Student {
+  id             String        @id @default(cuid())
+  studentId      String        @unique @map("student_id")
+  firstName      String        @map("first_name")
+  lastName       String        @map("last_name")
+  email          String        @unique
+  phone          String
+  dateOfBirth    DateTime      @map("date_of_birth")
+  gender         Gender
+  course         String
+  department     String
+  enrollmentDate DateTime      @map("enrollment_date")
+  status         StudentStatus @default(active)
+  address        String        @default("")
+  createdById    String        @map("created_by_id")
+  createdBy      User          @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  @@index([department])
+  @@index([status])
+  @@index([firstName, lastName])
+  @@map("students")
+}
